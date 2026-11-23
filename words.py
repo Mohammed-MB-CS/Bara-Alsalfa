@@ -15,15 +15,16 @@ from game import Category
 HERE = pathlib.Path(__file__).parent
 SAVED = HERE / "local_words.json"  # the copy the phone keeps
 ADDRESS = HERE / "pc_address.txt"  # last PC address the user typed
+STARTER = HERE / "words.json"  # the copy shipped inside the APK
 
 
 def use_storage(directory):
-    """Keep the two files in a writable folder.
+    """Keep the two writable files in Flet's private data folder.
 
     On desktop that is already HERE, next to this file. In the APK the app is
     packed into a read-only archive, so app.py passes Flet's data directory
-    before the first load. Both files are made only of what the phone received,
-    so a fresh install starting empty is correct.
+    before the first load. STARTER is deliberately not moved: it lives with
+    the code and is only ever read.
     """
     global SAVED, ADDRESS
     SAVED = pathlib.Path(directory) / "local_words.json"
@@ -86,6 +87,47 @@ def _write(document):
 
 def _write_address(base):
     ADDRESS.write_text(base, encoding="utf-8")
+
+
+def install_starter():
+    """Put the shipped word list in the writable folder on a fresh phone.
+
+    A new install must be playable without a PC on the same Wi-Fi. The APK
+    carries words.json next to the code, but that folder is read-only, so the
+    file is copied once into SAVED. An existing SAVED is left alone: an import
+    or a sync must never be overwritten by a rebuild of the app.
+    """
+    if SAVED.exists():
+        return
+    try:
+        document = json.loads(STARTER.read_text(encoding="utf-8"))
+        if not _categories(document):
+            return
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    _write(document)
+
+
+def import_bytes(data):
+    """Replace the saved words with a shared word-list file.
+
+    The phone's picker hands over the file's bytes rather than a path: on
+    Android a picked file often has no path Python can open. The return is the
+    same three things sync returns, so the screen draws both the same way.
+    """
+    try:
+        document = json.loads(data.decode("utf-8"))
+        categories = _categories(document)
+    except (UnicodeDecodeError, ValueError, KeyError, TypeError):
+        return load(), "ملف الكلمات غير صالح", False
+
+    if not categories:
+        return load(), "ملف الكلمات فارغ", False
+
+    _write(document)
+    version = document.get("version")
+    message = f"تم استيراد نسخة {version}" if version is not None else "تم استيراد الكلمات"
+    return categories, message, True
 
 
 def sync(typed):

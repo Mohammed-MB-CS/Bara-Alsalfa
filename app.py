@@ -44,6 +44,10 @@ def main(page: ft.Page):
     # stay in the project, where you can open them.
     if page.platform in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS):
         words.use_storage(os.environ.get("FLET_APP_STORAGE_DATA", "."))
+        # The APK carries a starter word list, copied once into that folder so
+        # a friend can play without ever seeing a PC. Desktop keeps its old
+        # first-run behaviour: no saved file, so the first sync fills it.
+        words.install_starter()
 
     # The font ships inside the app, in assets/fonts/. Tajawal because it is a
     # static font: Flet cannot load variable fonts yet.
@@ -119,7 +123,23 @@ def main(page: ft.Page):
         "voter": 0,  # whose turn it is to vote
         "votes": {},  # voter -> accused
         "summary": None,  # result of game.finish()
+        "import_message": "",  # last result of importing a word file
+        "import_ok": True,  # which colour that message gets
     }
+
+    def picked(e):
+        """A chosen file arrives here with its bytes, not a path we can open."""
+        if not e.files or e.files[0].bytes is None:
+            S["import_message"] = "تعذر قراءة الملف"
+            S["import_ok"] = False
+        else:
+            _, message, ok = words.import_bytes(e.files[0].bytes)
+            S["import_message"] = message
+            S["import_ok"] = ok
+        settings()  # redraw the list and the message in one step
+
+    # Constructing a Service registers it with the page; no overlay entry.
+    picker = ft.FilePicker(on_result=picked)
 
     def show(*controls, center=False):
         """One screen = one scrollable column over the word wall.
@@ -448,10 +468,9 @@ def main(page: ft.Page):
     def ask_vote():
         g = S["game"]
         g.request_vote()
-        if g.should_vote():
-            vote_now()
-        else:
-            round_screen()
+        # A press is also a skip: it moves to the next pair, just like the
+        # next-round button. next_round opens the vote once the rule allows it.
+        next_round()
 
     # ------------------------------------------------------------ vote
 
@@ -546,7 +565,7 @@ def main(page: ft.Page):
                             text_style=ft.TextStyle(size=17, font_family="Tajawal Bold"),
                         ),
                     )
-                    for word in g.words
+                    for word in g.guess_choices()
                 ]
                 + [
                     ft.Container(height=6),
@@ -623,7 +642,11 @@ def main(page: ft.Page):
     # ------------------------------------------------------------ settings
 
     def settings():
-        status = ft.Text("", color=MUTED, size=13)
+        status = ft.Text(
+            S["import_message"],
+            color=MINT if S["import_ok"] else CORAL,
+            size=13,
+        )
         cats = ft.Column(spacing=6, scroll=ft.ScrollMode.AUTO, expand=True)
         address = ft.TextField(
             hint_text="192.168.1.5:8000",
@@ -715,6 +738,28 @@ def main(page: ft.Page):
                 spacing=10,
             ),
             ft.Container(height=16, alignment=ft.Alignment.CENTER, content=status),
+            ft.Container(width=340, height=1, bgcolor=EDGE),
+            ft.Container(height=10),
+            ft.Text(
+                "أرسل ملف الكلمات من صديق ثم اختره هنا",
+                size=13,
+                color=MUTED,
+                text_align=ft.TextAlign.CENTER,
+            ),
+            ft.Container(height=6),
+            ft.OutlinedButton(
+                "استيراد ملف الكلمات",
+                icon=ft.Icons.FILE_OPEN,
+                action=ft.PickFiles(picker, with_data=True),
+                height=56,
+                width=340,
+                style=ft.ButtonStyle(
+                    color=MINT,
+                    side=ft.BorderSide(1, EDGE),
+                    shape=radius,
+                ),
+            ),
+            ft.Container(height=10),
             ft.Container(width=340, height=1, bgcolor=EDGE),
             ft.Container(height=10),
             cats,

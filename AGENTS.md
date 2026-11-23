@@ -26,23 +26,31 @@ stage plan. Each note explains one code file end to end.
 remote. They exist in a working copy only. Do not add them to git, and do not
 treat their absence in a fresh clone as something missing.
 
-## Current state: Stage 5 is done
+## Current state: Stage 6 and offline words are done
 
-Stages 1–5 are complete and tested by playing:
+Stages 1–6 are complete:
 
 1. PC server that serves the word list.
 2. Phone-side sync plus an offline saved copy.
 3. Game rules in `game.py`, covered by tests.
 4. All six screens, including settings — one full game is playable on desktop.
 5. Bundled Tajawal font, a scaled reveal animation, vibration on the reveal.
+6. Android APK, built and installed on a phone.
+
+Then, because friends far from the PC had no words in a fresh install:
+
+- `words.json` ships **inside** the APK as a starter; it is copied once into the
+  writable folder on first launch. Desktop is unchanged.
+- `الإعدادات` has `استيراد ملف الكلمات`: it reads a shared `words.json` from the
+  phone's document picker and replaces the saved copy. Word updates no longer
+  need a new APK.
+- `build_number` in `pyproject.toml` must be bumped for every new APK sent out.
 
 Remaining work:
 
-- **Stage 6** — build the Android APK and run it on a real phone over Wi-Fi.
-  Vibration can only be felt there.
 - **Stage 7** — optional PC editor, local network discovery, cloud sync.
 
-Ask the user which of these to start; do not assume.
+Ask the user before starting Stage 7; do not assume.
 
 ## Careful: `specs/` is not a to-do list
 
@@ -70,13 +78,13 @@ not to add a browser-driven test.
 cd C:\work\bara_alsalfa
 .\.venv\Scripts\python.exe server.py      # PC side; prints its LAN address
 .\.venv\Scripts\python.exe app.py         # the game
-.\.venv\Scripts\python.exe test_game.py   # 22 rule tests, must end "all tests passed"
+.\.venv\Scripts\python.exe test_game.py   # 23 rule tests, must end "all tests passed"
 ```
 
 Dependencies are pinned in `requirements.txt`; the virtual environment is
-`.venv` and is not committed. Data files: `words.json` (on the PC, carries a
-`version` that must be bumped when words change), `local_words.json` and
-`pc_address.txt` (created at runtime by the app, not committed).
+`.venv` and is not committed. Data files: `words.json` (on the PC and now bundled in the APK as the starter;
+carries a `version` that must be bumped when words change), `local_words.json`
+and `pc_address.txt` (created at runtime by the app, not committed).
 
 ## Notes on the environment
 

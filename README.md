@@ -3,10 +3,11 @@
 A party spy game on one phone. Word lists are updated from your PC over Wi-Fi,
 and the app keeps working offline from its saved copy.
 
-**Current state: Stages 1–6** — PC server, phone sync, game rules with tests,
-all six game screens, the Arabic font with the animated word reveal, and an
-Android APK. A full game is playable on desktop, and the APK is ready to install
-on a phone.
+**Current state: Stages 1–6 + offline words** — PC server, phone sync, game rules
+with tests, all six game screens, the Arabic font with the animated word reveal,
+an Android APK, and a starter word list inside it. A friend can play straight
+after installing the APK, without your PC, and can update the words by importing
+a shared `words.json`.
 
 ## Run it
 
@@ -22,11 +23,17 @@ The server prints the address to type in the app, e.g. `192.168.1.5:8000`.
 
 ## Word list
 
-`words.json` holds 15 categories / 1,145 words (version 2): the 12 categories
-from your PDF word guide plus the original three small lists. When you edit it,
-increase `version` by 1 and press مزامنة in the app — a phone that synced before
-the edit keeps its old copy until you do. The APK does **not** contain the word
-list, so adding words never needs a rebuild.
+`words.json` holds 12 categories / 1,127 words (version 2): the categories from
+your PDF word guide plus the original small lists. When you edit it, increase
+`version` by 1 and press مزامنة in the app — a phone that synced before the edit
+keeps its old copy until you do.
+
+The APK carries a **starter copy** of this file, so a fresh install is playable
+with no PC and no internet. Later word updates travel as the file itself: send
+`words.json` to a friend, have them save it, then press
+`استيراد ملف الكلمات` in الإعدادات and pick it. No APK rebuild is needed for
+word changes. Bump `build_number` in `pyproject.toml` only when you send a new
+APK with code changes.
 
 ## Build the Android APK
 
@@ -53,7 +60,7 @@ installing unknown apps, and put the phone on the same Wi-Fi as the server.
 | `words.json` | your categories and words (bump `version` when you edit) |
 | `app.py` | phone: syncs, saves locally, and the six game screens |
 | `game.py` | the rules: spy, word, pairs, scoring — no UI |
-| `test_game.py` | 22 tests, one per rule |
+| `test_game.py` | 23 tests, one per rule |
 | `pyproject.toml` | what `flet build apk` reads |
 | `assets/fonts/` | Tajawal, the Arabic font the app draws with |
 | `local_words.json` | created by the app — the copy kept on the phone |
