@@ -84,6 +84,16 @@ class Game:
             for name in self.players
         ]
 
+    def guess_choices(self):
+        """Six cards for the spy: the real word and five others, shuffled.
+
+        A category with fewer than six words simply offers all of it.
+        """
+        others = list(dict.fromkeys(w for w in self.words if w != self.word))
+        choices = [self.word] + others[:5]
+        random.shuffle(choices)
+        return choices
+
     def next_pair(self):
         """Pick (asker, answerer). The same pair cannot repeat back to back."""
         self.round += 1

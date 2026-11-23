@@ -293,6 +293,23 @@ def test_category():
         pass
 
 
+def test_guess_choices():
+    # The spy picks from six cards, one of them the real word.
+    words = ["كبسة", "مندي", "برياني", "شاورما", "مقلوبة", "جريش", "كراتم"]
+    g = Game(["A", "B", "C"], words)
+    g.word = "كبسة"
+
+    choices = g.guess_choices()
+
+    assert len(choices) == 6, "six cards, not the whole category"
+    assert len(set(choices)) == 6, "no card twice"
+    assert g.word in choices, "the real word must be one of the six"
+
+    # A tiny category cannot make six; it offers what it has.
+    small = Game(["A", "B", "C"], ["كبسة", "مندي"])
+    assert set(small.guess_choices()) == {"كبسة", "مندي"}
+
+
 if __name__ == "__main__":
     tests = [
         test_scoring,
@@ -316,6 +333,7 @@ if __name__ == "__main__":
         test_finish_once,
         test_play_again_keeps_the_match,
         test_reveal,
+        test_guess_choices,
         test_category,
     ]
     for test in tests:
