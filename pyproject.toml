@@ -44,7 +44,17 @@ exclude = [
     "AGENTS.md",
     "local_words.json",
     "pc_address.txt",
+    # PC-side dependencies (fastapi, uvicorn) are not available in Pyodide;
+    # the browser build installs only [project].dependencies from this file.
+    "requirements.txt",
 ]
+
+# GitHub Pages serves the repo at /Bara-Alsalfa/, not at the domain root.
+# Keeping the web settings here means a local `flet build web` matches CI.
+[tool.flet.web]
+base_url = "/Bara-Alsalfa/"
+route_url_strategy = "hash"
+wasm = false
 
 # The screen before the first frame: the same ground the app uses, so opening
 # it does not flash white in a dark room.

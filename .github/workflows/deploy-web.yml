@@ -1,0 +1,59 @@
+# Build the Python app into a static web site and publish it on GitHub Pages.
+# Runs on every push to main, and can also be started by hand from the Actions tab.
+name: Deploy web app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GITHUB_TOKEN needs these three to upload and publish a Pages deployment.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; do not cancel a running one mid-upload.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Flet's CLI needs Python 3.13 to run the build. The APK/web runtime
+      # itself is a standalone Python that Flet downloads during the build.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Flet CLI
+        run: pip install flet==1.1.2
+
+      - name: Check the game rules
+        run: python test_game.py
+
+      # base_url, route_url_strategy and wasm live in pyproject.toml under
+      # [tool.flet.web], so a local `flet build web` produces the same site.
+      - name: Build the web app
+        run: flet build web --yes
+
+      - uses: actions/configure-pages@v5
+
+      # Upload the built site rather than committing it to the repo.
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

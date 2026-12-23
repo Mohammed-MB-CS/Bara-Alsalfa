@@ -5,6 +5,7 @@ Run with:  python app.py
 """
 
 import os
+import sys
 
 import flet as ft
 
@@ -49,11 +50,18 @@ def main(page: ft.Page):
         # first-run behaviour: no saved file, so the first sync fills it.
         words.install_starter()
 
+    # In the web build Python runs inside Pyodide (sys.platform == "emscripten").
+    # The app archive is unpacked into a writable in-memory folder, so the
+    # bundled words.json becomes the saved list. GitHub Pages cannot reach a PC
+    # on the home Wi-Fi, so this starter copy is how the web game gets its words.
+    if sys.platform == "emscripten":
+        words.install_starter()
+
     # The font ships inside the app, in assets/fonts/. Tajawal because it is a
     # static font: Flet cannot load variable fonts yet.
     page.fonts = {
-        "Tajawal": "/fonts/Tajawal-Regular.ttf",
-        "Tajawal Bold": "/fonts/Tajawal-Bold.ttf",
+        "Tajawal": "fonts/Tajawal-Regular.ttf",
+        "Tajawal Bold": "fonts/Tajawal-Bold.ttf",
     }
 
     theme = ft.Theme(font_family="Tajawal")
@@ -160,7 +168,7 @@ def main(page: ft.Page):
                     ft.Container(
                         expand=True,
                         image=ft.DecorationImage(
-                            src="/word-background.png",
+                            src="word-background.png",
                             fit=ft.BoxFit.COVER,
                         ),
                     ),
@@ -219,7 +227,7 @@ def main(page: ft.Page):
         show(
             # The launcher icon doubles as the home-screen logo: one file to
             # maintain, and the same mark the player sees on the phone.
-            ft.Image(src="/icon.png", width=84, height=84, fit=ft.BoxFit.CONTAIN),
+            ft.Image(src="icon.png", width=84, height=84, fit=ft.BoxFit.CONTAIN),
             ft.Container(height=14),
             ft.Text("برا السالفة", size=40, font_family="Tajawal Bold", color=TEXT),
             # ft.Text("لعبة الجاسوس", size=14, color=MUTED),
