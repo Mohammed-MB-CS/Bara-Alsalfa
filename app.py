@@ -417,7 +417,7 @@ def main(page: ft.Page):
         asker, answerer = g.last_pair
 
         show(
-            ft.Text(f"يسأل: {asker}", size=15, color=MUTED),
+            ft.Text(f"{asker} يسأل:", size=15, color=MUTED),
             ft.Text(answerer, size=44, font_family="Tajawal Bold", color=TEXT),
             ft.Container(height=4),
             ft.Text("أجب بنعم أو لا", size=15, color=MUTED),
