@@ -50,11 +50,10 @@ installing unknown apps, and put the phone on the same Wi-Fi as the server.
 
 `.github/workflows/deploy-web.yml` builds the app for the browser on every push
 to `main` using `flet build web --yes` (settings in `pyproject.toml`), then
-publishes it with GitHub Actions. Enable it once in the repo under
-**Settings → Pages → Build and deployment → Source: GitHub Actions**. The site
-then lives at `https://mohammed-mb-cs.github.io/Bara-Alsalfa/` and starts with
-the bundled `words.json`, so it is playable without your PC. Browser state is
-not saved between visits.
+publishes it with GitHub Actions. The site is live at
+`https://mohammed-mb-cs.github.io/Bara-Alsalfa/` and starts with the bundled
+`words.json`, so it is playable without your PC. Browser state is not saved
+between visits.
 
 ## Test the rules
 
